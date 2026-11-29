@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="image" href="assets/漂流瓶-沙滩.webp" type="image/webp">
+<title>先走一步 · 大卡小站第 50 件作品</title>
+<style>
+  :root {
+    --sand-ink: #2b241d;
+    --paper: #f7f1e6;
+    --paper-ink: #3a3128;
+    --sea-ink: #eaf1f4;
+    --serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: #1a1a1a;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .7s ease;
+  }
+  .scene.active { opacity: 1; pointer-events: auto; }
+  .scene-beach {
+    background-image: url('assets/漂流瓶-沙滩.png');
+    background-image: image-set(url('assets/漂流瓶-沙滩.webp') type('image/webp'), url('assets/漂流瓶-沙滩.png') type('image/png'));
+  }
+  .scene-sea {
+    background-image: url('assets/漂流瓶-海面.png');
+    background-image: image-set(url('assets/漂流瓶-海面.webp') type('image/webp'), url('assets/漂流瓶-海面.png') type('image/png'));
+  }
+  .veil { position: absolute; inset: 0; }
+  .scene-beach .veil { background: linear-gradient(180deg, rgba(20,16,12,.34) 0%, rgba(20,16,12,.10) 42%, rgba(20,16,12,.52) 100%); }
+  .scene-sea .veil   { background: linear-gradient(180deg, rgba(10,22,30,.46) 0%, rgba(10,22,30,.18) 45%, rgba(10,22,30,.58) 100%); }
+
+  .hero { position: relative; text-align: center; padding: 0 24px; max-width: 720px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .32em; opacity: .78;
+    margin-bottom: 20px; text-transform: uppercase;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(44px, 8vw, 76px);
+    font-weight: 500;
+    letter-spacing: .12em;
+    line-height: 1.15;
+    text-shadow: 0 2px 24px rgba(0,0,0,.35);
+  }
+  .lead {
+    font-family: var(--serif);
+    font-size: clamp(16px, 2.6vw, 20px);
+    line-height: 2;
+    margin: 26px auto 38px;
+    opacity: .94;
+    max-width: 30em;
+    text-shadow: 0 1px 12px rgba(0,0,0,.4);
+  }
+
+  .btn-main {
+    font-family: var(--sans);
+    font-size: 15px;
+    letter-spacing: .18em;
+    color: var(--sand-ink);
+    background: rgba(247,241,230,.94);
+    border: 1px solid rgba(247,241,230,.9);
+    border-radius: 2px;
+    padding: 15px 46px;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-main:hover { background: transparent; color: #fff; transform: translateY(-2px); }
+
+  .footerline {
+    position: absolute;
+    bottom: 24px; left: 0; right: 0;
+    text-align: center;
+  }
+  .footnote {
+    font-family: var(--serif);
+    font-size: 13px; letter-spacing: .12em;
+    opacity: .8;
+  }
+  .signature {
+    font-family: var(--sans);
+    font-size: 10px; letter-spacing: .24em;
+    opacity: .5;
+    margin-top: 10px;
+  }
+
+  /* 读：纸条浮层 */
+  .read-layer {
+    position: absolute;
+    inset: 0;
+    background: rgba(18,15,11,.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .5s ease;
+    z-index: 10;
+  }
+  .read-layer.active { opacity: 1; pointer-events: auto; }
+
+  .paper {
+    background: var(--paper);
+    color: var(--paper-ink);
+    max-width: 540px;
+    width: 100%;
+    padding: 62px 54px 40px;
+    border-radius: 3px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.4) inset;
+    transform: rotate(-.8deg) translateY(14px);
+    transition: transform .55s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+  }
+  .read-layer.active .paper { transform: rotate(-.8deg) translateY(0); }
+  .paper::before {
+    content: "";
+    position: absolute;
+    left: 50%; top: 20px;
+    width: 46px; height: 3px;
+    background: rgba(58,49,40,.22);
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+  .quote {
+    font-family: var(--serif);
+    font-size: clamp(21px, 4.4vw, 30px);
+    line-height: 1.85;
+    text-align: center;
+    min-height: 3.7em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .attrib {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .2em;
+    color: rgba(58,49,40,.55);
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(58,49,40,.16);
+  }
+  .paper-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 32px;
+  }
+  .btn-ghost {
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: .16em;
+    color: var(--paper-ink);
+    background: transparent;
+    border: 1px solid rgba(58,49,40,.38);
+    border-radius: 2px;
+    padding: 11px 26px;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease;
+  }
+  .btn-ghost:hover { background: var(--paper-ink); color: var(--paper); }
+  .btn-close {
+    position: absolute;
+    top: 18px; right: 22px;
+    font-size: 22px;
+    line-height: 1;
+    color: rgba(58,49,40,.4);
+    background: none; border: none;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .btn-close:hover { color: var(--paper-ink); }
+
+  .btn-ghost-light {
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: .16em;
+    color: var(--sea-ink);
+    background: transparent;
+    border: 1px solid rgba(234,241,244,.4);
+    border-radius: 2px;
+    padding: 11px 26px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background .25s ease, color .25s ease;
+  }
+  .btn-ghost-light:hover { background: rgba(234,241,244,.16); }
+
+  @media (max-width: 560px) {
+    .hero { padding: 0 18px; }
+    .lead { font-size: 15px; }
+    .paper { padding: 52px 28px 32px; }
+    .paper-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 首屏：沙滩，捡起来的画面 -->
+  <section class="scene scene-beach active" id="sceneBeach">
+    <div class="veil"></div>
+    <div class="hero">
+      <h1>先走一步</h1>
+      <p class="lead">走过这一段的人，留一句话给还没走到的人。<br>轻轻放下，轻轻捡起。</p>
+      <button class="btn-main" onclick="pickBottle()">捞一个瓶子</button>
+    </div>
+    <div class="footerline">
+      <p class="footnote">一只瓶子，一句话，刚好给需要的人。</p>
+      <p class="signature">Designed by Daka</p>
+    </div>
+  </section>
+
+  <!-- 读：纸条浮层 -->
+  <div class="read-layer" id="readLayer" onclick="if(event.target===this)closeRead()">
+    <div class="paper">
+      <button class="btn-close" onclick="closeRead()" aria-label="关闭">×</button>
+      <p class="quote" id="quoteText"></p>
+      <p class="attrib">一位路过的人</p>
+      <div class="paper-actions">
+        <button class="btn-ghost" onclick="pickBottle()">再捞一个</button>
+        <button class="btn-ghost" onclick="goLeave()">留下一句</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 留：海面，丢出去的画面 -->
+  <section class="scene scene-sea" id="sceneSea">
+    <div class="veil"></div>
+    <div class="hero">
+      <h1>留一个瓶子</h1>
+      <p class="lead">把那一句话放进海里，它会漂给还没走到的人。</p>
+      <a class="btn-main" href="https://fcn08qh0ejbp.feishu.cn/share/base/shrcnBZhN0urOqLidOxKCSf9qle" target="_blank" rel="noopener">写下那一句</a>
+      <div><button class="btn-ghost-light" onclick="backHome()">回去看看</button></div>
+    </div>
+    <div class="footerline">
+      <p class="footnote">一只瓶子，一句话，刚好给需要的人。</p>
+      <p class="signature">Designed by Daka</p>
+    </div>
+  </section>
+
+<script>
+  // 18 句定稿数据（冷启动）。后续接飞书 API 时，改这里为异步读取即可。
+  const BOTTLES = [
+    "别人的生活再精彩，也是别人的。自己经历的，才是自己的。",
+    "别因为懂了一个道理，就以为人生会一帆风顺。",
+    "身边的朋友都说'都这样'。我总想说，可以别这样。",
+    "无心插柳的东西，往往真的发挥作用。慢慢等。",
+    "我们绝大多数人，走到终点时都注定是普通人。这没什么不好。",
+    "人生不是一直上升的。会停滞，也会急速下降。都正常。",
+    "没必要一步到位。工作是三四十年的事，不是三四年的事。",
+    "给自己定一个能让你和别人有点不一样的目标。不用遥不可及。",
+    "我可以无知，但不能愚蠢。",
+    "去一趟医院就知道，卖命赚的钱有多不经花。",
+    "寒暑假别只顾着打工。去旅游，或者学个新技能。",
+    "别急着把课表填满。学校教的只是最最最基础的东西。",
+    "路不是想出来的，是试出来的。",
+    "专业是起点，不是终点。",
+    "融不进去也不用硬融，有几个知己好友就不错了。",
+    "记住，睡觉也是很重要的，尽量 23 点前睡。",
+    "有什么想法就全力去做，大学里没有标准答案。",
+    "一定要经常给家里打电话。"
+  ];
+
+  const readLayer = document.getElementById('readLayer');
+  const quoteText = document.getElementById('quoteText');
+  const sceneBeach = document.getElementById('sceneBeach');
+  const sceneSea = document.getElementById('sceneSea');
+  let lastIndex = -1;
+
+  function pickBottle() {
+    let i;
+    do { i = Math.floor(Math.random() * BOTTLES.length); } while (i === lastIndex && BOTTLES.length > 1);
+    lastIndex = i;
+    quoteText.textContent = BOTTLES[i];
+    readLayer.classList.add('active');
+  }
+
+  function closeRead() { readLayer.classList.remove('active'); }
+
+  function goLeave() {
+    closeRead();
+    setTimeout(() => {
+      sceneBeach.classList.remove('active');
+      sceneSea.classList.add('active');
+    }, 300);
+  }
+
+  function backHome() {
+    sceneSea.classList.remove('active');
+    sceneBeach.classList.add('active');
+  }
+</script>
+</body>
+</html>
